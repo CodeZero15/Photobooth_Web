@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Photo Booth</title>
+<title>Photobooth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#1f4b47;--teal-dk:#143532;--bone:#eadfc8;--brass:#c79a3b;--brass-lt:#f0d58a;--oxblood:#8a2f2b;--ink:#2b1d14;--wood:#3a2416}
+:root{--adobe:#5e2418;--adobe-dk:#42190f;--teal:#1f4b47;--teal-dk:#143532;--bone:#eadfc8;--brass:#c79a3b;--brass-lt:#f0d58a;--oxblood:#8a2f2b;--ink:#2b1d14;--wood:#3a2416}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--bone);font:15px/1.45 "Libre Baskerville",Georgia,serif;
  background:
   radial-gradient(circle at 50% 0,rgba(255,255,255,.07),transparent 60%),
   repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 2px,transparent 2px 46px),
-  var(--teal);
+  var(--adobe);
  display:grid;grid-template-columns:1fr 340px;gap:18px;padding:16px 20px 20px}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -39,9 +39,9 @@ main{display:flex;flex-direction:column;gap:12px;align-items:center;min-width:0}
 button{font:inherit;cursor:pointer;border:1.5px solid var(--bone);background:transparent;color:var(--bone);border-radius:3px;padding:7px 14px}
 button:hover{background:rgba(234,223,200,.15)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass-lt);outline-offset:2px}
-button.big{font:400 24px/1 "Abril Fatface",serif;letter-spacing:.03em;padding:14px 40px;border:3px double var(--brass-lt);background:var(--oxblood);color:var(--bone);border-radius:999px;box-shadow:0 5px 0 #521a18,0 10px 18px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
-button.big:hover{background:#9c3833}
-button.big:active{transform:translateY(4px);box-shadow:0 1px 0 #521a18}
+button.big{font:400 24px/1 "Abril Fatface",serif;letter-spacing:.03em;padding:14px 40px;border:3px double var(--brass-lt);background:var(--teal);color:var(--bone);border-radius:999px;box-shadow:0 5px 0 #0c2220,0 10px 18px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+button.big:hover{background:#2a6760}
+button.big:active{transform:translateY(4px);box-shadow:0 1px 0 #0c2220}
 button:disabled{opacity:.5;cursor:not-allowed}
 aside{background:var(--bone);color:var(--ink);border:3px double var(--brass);outline:6px solid var(--teal-dk);border-radius:2px;padding:16px;display:flex;flex-direction:column;gap:16px;overflow:auto;max-height:calc(100vh - 150px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 aside button{border-color:var(--ink);color:var(--ink)}
@@ -66,7 +66,22 @@ small{display:block;margin-top:7px;opacity:.75;font-style:italic}
 @media (max-width:860px){body{grid-template-columns:1fr}aside{max-height:none}#stage{max-height:70vh}#cam,#out{max-height:70vh}}
 @media (prefers-reduced-motion:reduce){#flash.go,.bulbs{animation:none}}
 [hidden]{display:none!important}
-#qrBox{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,10,0,.78);padding:16px}
+body.shooting header,body.shooting .steps,body.shooting aside,body.shooting #msg,body.shooting #nav,body.shooting #setBtn{display:none}
+body.shooting #stage{position:fixed;inset:0;z-index:15;width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}
+body.shooting #cam{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+body.shooting #count{font-size:min(55vh,480px)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.steps span{padding:4px 14px;border:1.5px solid rgba(234,223,200,.4);border-radius:999px;opacity:.7}
+.steps span.done{opacity:.9;border-color:var(--brass-lt)}
+.steps span.on{background:var(--bone);color:var(--adobe);border-color:var(--bone);opacity:1;font-weight:700}
+#pickGrid{width:100%;height:min(70vh,640px);display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:8px;background:#000}
+#pickGrid button{position:relative;padding:0;border:4px solid transparent;border-radius:2px;overflow:hidden;background:#111;min-height:0}
+#pickGrid img{width:100%;height:100%;object-fit:cover;display:block}
+#pickGrid button.sel{border-color:var(--brass-lt)}
+.badge{position:absolute;top:8px;left:8px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--brass-lt);color:#2a1500;font:400 20px/1 "Abril Fatface",serif}
+#setBtn{position:fixed;left:14px;bottom:14px;z-index:5;font-size:13px;padding:5px 12px;opacity:.75}
+#setBtn:hover{opacity:1}
+#qrBox,#setBox{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,10,0,.78);padding:16px}
 .qrCard{background:var(--bone);color:var(--ink);border:3px double var(--brass);outline:6px solid var(--teal-dk);padding:22px 26px;text-align:center;max-width:380px}
 .qrCard h2{border:0;font-size:28px;margin-bottom:4px}
 #qr{display:inline-block;background:#fff;padding:14px;margin:12px 0 6px}
@@ -80,47 +95,59 @@ small{display:block;margin-top:7px;opacity:.75;font-style:italic}
 <body>
 <header>
   <div class="bulbs"></div>
-  <div class="sign"><h1>Photo Booth</h1><p>Step in, strike a pose, take it home.</p></div>
+  <div class="sign"><h1>Photobooth</h1><p>Step in, strike a pose, take it home.</p></div>
   <div class="bulbs b"></div>
 </header>
 
 <main>
+  <div class="steps" id="steps"></div>
   <div id="stage">
     <video id="cam" autoplay playsinline muted></video>
     <canvas id="out"></canvas>
+    <div id="pickGrid" hidden></div>
     <div id="count"></div>
     <div id="flash"></div>
   </div>
   <div id="msg">Starting camera…</div>
-  <div class="bar" id="liveBar"><button class="big" id="shoot">Take photos</button></div>
-  <div class="bar" id="reviewBar" hidden>
-    <button class="big" id="print">Print</button>
-    <button id="soft">Get softcopy</button>
-    <button id="retake">Retake</button>
-    <button id="save">Save image</button>
+  <div class="bar" id="nav">
+    <button class="big" id="shoot" data-on="shoot">Take photos</button>
+    <button id="back" data-on="pick filter template finish">Back</button>
+    <button class="big" id="next" data-on="pick filter template">Next</button>
+    <button class="big" id="print" data-on="finish">Print</button>
+    <button id="soft" data-on="finish">Get softcopy</button>
+    <button id="save" data-on="finish">Save image</button>
+    <button id="again" data-on="finish">Start over</button>
   </div>
 </main>
 
 <aside>
-  <section><h2>Layout</h2><div class="row" id="layouts"></div></section>
-  <section><h2>Filter</h2><div class="row" id="filters"></div></section>
-  <section><h2>Paper colour</h2><div class="row" id="themes"></div></section>
-  <details>
-    <summary>Templates</summary>
-    <div class="row" id="tpls"></div>
-    <p style="margin:10px 0 0"><button id="upBtn">Upload template</button></p>
-    <input type="file" id="up" accept="image/png" hidden>
-    <small>Transparent PNG, 1200×1800 px (4×6 in). Photos show through the see-through areas.</small>
-  </details>
-  <details>
-    <summary>Options</summary>
+  <section data-page="shoot"><h2>Get ready</h2><p>You’ll get 6 photos, with a countdown before each one. Strike a pose when the number reaches zero.</p></section>
+  <section data-page="pick" hidden><h2>Choose 4 photos</h2><p>Tap your favourites. They print in the order you tap them.</p><p id="pickCount"><strong>0 of 4 chosen</strong></p></section>
+  <section data-page="filter" hidden><h2>Filter</h2><div class="row" id="filters"></div></section>
+  <section data-page="template" hidden>
+    <h2>Paper colour</h2><div class="row" id="themes"></div>
+    <h2 style="margin-top:18px">Template</h2><div class="row" id="tpls"></div>
+  </section>
+  <section data-page="finish" hidden><h2>All done</h2><p>Print your strips, or scan a QR code to get a softcopy on your phone.</p></section>
+</aside>
+
+<button id="setBtn">Settings</button>
+<div id="setBox" hidden>
+  <div class="qrCard" role="dialog" aria-label="Settings" style="text-align:left">
+    <h2>Settings</h2>
     <label class="chk"><input type="checkbox" id="vint" checked> Vintage vignette and grain</label>
     <label class="chk"><input type="checkbox" id="mirror" checked> Mirror photos</label>
-    <label class="chk"><input type="checkbox" id="auto"> Print right after shooting</label>
-    <p style="margin:8px 0 4px">Countdown (seconds)</p>
-    <select id="secs"><option>2</option><option selected>3</option><option>5</option></select>
-  </details>
-</aside>
+    <label class="chk"><input type="checkbox" id="auto"> Print as soon as the last page opens</label>
+    <p style="margin:8px 0 4px">Countdown before each photo (seconds)</p>
+    <select id="secs"><option>3</option><option selected>5</option><option>8</option></select>
+    <p style="margin:8px 0 4px">Bottom space for designs</p>
+    <select id="foot"><option value="300">Small</option><option value="400" selected>Standard</option><option value="500">Large</option></select>
+    <p style="margin:12px 0 0"><button id="upBtn">Upload template</button></p>
+    <input type="file" id="up" accept="image/png" hidden>
+    <small>Transparent PNG, 1200×1800 px (4×6 in, 4R). Put your design in the blank bottom area of each strip.</small>
+    <button id="setDone">Close</button>
+  </div>
+</div>
 <div id="qrBox" hidden>
   <div class="qrCard" role="dialog" aria-label="Scan to get your photo">
     <h2>Scan to get your photo</h2>
@@ -143,14 +170,18 @@ const $ = s => document.querySelector(s);
 const W = 1200, H = 1800;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const LAYOUTS = [
-  {name:'Single', count:1,
-   slots:[{x:70,y:70,w:1060,h:1340,p:0}]},
-  {name:'Two strips of 3', count:3, cut:600,
-   slots:[0,600].flatMap(o=>[0,1,2].map(i=>({x:o+40,y:50+i*590,w:520,h:550,p:i})))},
-  {name:'Grid of 4', count:4,
-   slots:[0,1,2,3].map(i=>({x:70+(i%2)*560,y:70+Math.floor(i/2)*780,w:500,h:740,p:i}))}
-];
+/* 4R paper = 4x6 in = 1200x1800 px at 300 dpi. Two strips of 4; the bottom of each strip stays blank for designs. */
+const COUNT = 4, SHOTS = 6;
+let SLOTS = [];
+function applyFooter(){
+  const B = H - +$('#foot').value;
+  const h = Math.floor((B - 50 - 60) / 4);
+  SLOTS = [0, 600].flatMap(o => [0, 1, 2, 3].map(i => ({x:o + 40, y:50 + i * (h + 20), w:520, h:h, p:i})));
+}
+applyFooter();
+$('#foot').onchange = () => { applyFooter(); refresh(); };
+/* Optional ready-made templates: put transparent 1200x1800 PNGs in a templates/ folder and list them here, e.g. ['templates/deco.png'] */
+const TEMPLATE_FILES = [];
 const FILTERS = {
   'Normal':'none',
   'Black & white':'grayscale(1) contrast(1.1)',
@@ -167,7 +198,7 @@ const THEMES = [
   {n:'Teal',bg:'#1f4b47',fg:'#eadfc8'}
 ];
 
-const S = {layout:0, filter:'Sepia', theme:0, tpl:null, photos:[], mode:'live', busy:false};
+const S = {filter:'Normal', theme:0, tpl:null, photos:[], pick:[], page:'shoot', busy:false};
 const cam = $('#cam'), out = $('#out'), ctx = out.getContext('2d');
 out.width = W; out.height = H;
 
@@ -191,15 +222,13 @@ function choice(host, items, get, set, build){
   el._get = get;
 }
 function refresh(){
-  for (const host of ['#layouts','#filters','#themes','#tpls']){
+  for (const host of ['#filters','#themes','#tpls']){
     const el = $(host);
     [...el.children].forEach((b, i) => b.setAttribute('aria-pressed', el._get(i)));
   }
-  cam.style.filter = FILTERS[S.filter];
   cam.style.transform = $('#mirror').checked ? 'scaleX(-1)' : 'none';
-  if (S.mode === 'review') render();
+  if (['filter','template','finish'].includes(S.page) && S.pick.length === COUNT) render();
 }
-choice('#layouts', LAYOUTS, i => S.layout === i, (_, i) => S.layout = i, (b, l) => b.textContent = l.name);
 choice('#filters', Object.keys(FILTERS), i => S.filter === Object.keys(FILTERS)[i], n => S.filter = n, (b, n) => b.textContent = n);
 choice('#themes', THEMES, i => S.theme === i, (_, i) => S.theme = i, (b, t) => {
   b.className = 'sw'; b.style.background = t.bg; b.title = t.n; b.setAttribute('aria-label', t.n + ' paper');
@@ -259,36 +288,81 @@ function drawCover(src, sw, sh, s){
   ctx.restore();
 }
 function render(){
-  const L = LAYOUTS[S.layout], T = THEMES[S.theme];
+  const L = {slots:SLOTS, cut:600}, T = THEMES[S.theme];
   ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
   L.slots.forEach(s => {
-    const p = S.photos[s.p % S.photos.length];
+    const p = S.photos[S.pick[s.p]];
     if (p) drawCover(p, p.width, p.height, s);
   });
   ctx.save();
   ctx.strokeStyle = T.fg; ctx.globalAlpha = .55; ctx.lineWidth = 3;
-  ctx.strokeRect(18, 18, W - 36, H - 36);
+  ctx.strokeRect(24, 24, W - 48, H - 48);
   if (L.cut){ ctx.setLineDash([14, 14]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L.cut, 0); ctx.lineTo(L.cut, H); ctx.stroke(); }
   ctx.restore();
   if (S.tpl) ctx.drawImage(S.tpl, 0, 0, W, H);
 }
 
-/* ---------- flow ---------- */
-function setMode(m){
-  S.mode = m;
-  cam.style.display = m === 'live' ? 'block' : 'none';
-  out.style.display = m === 'review' ? 'block' : 'none';
-  $('#liveBar').hidden = m !== 'live';
-  $('#reviewBar').hidden = m !== 'review';
+/* ---------- pages ---------- */
+const PAGES = ['shoot','pick','filter','template','finish'];
+const LABELS = ['Photos','Choose','Filter','Template','Print'];
+const HELP = {
+  shoot:'Press Take photos when you are ready.',
+  pick:'Choose 4 photos for your strips.',
+  filter:'Pick a filter you like.',
+  template:'Choose a paper colour and a template.',
+  finish:'Print your strips, or get a softcopy.'
+};
+$('#steps').innerHTML = LABELS.map((l, i) => `<span>${i + 1}. ${l}</span>`).join('');
+function go(page){
+  S.page = page;
+  const i = PAGES.indexOf(page);
+  cam.style.display = page === 'shoot' ? 'block' : 'none';
+  out.style.display = ['filter','template','finish'].includes(page) ? 'block' : 'none';
+  $('#pickGrid').hidden = page !== 'pick';
+  document.querySelectorAll('aside section[data-page]').forEach(el => el.hidden = el.dataset.page !== page);
+  document.querySelectorAll('#nav [data-on]').forEach(b => b.hidden = !b.dataset.on.split(' ').includes(page));
+  document.querySelectorAll('#steps span').forEach((el, k) => { el.classList.toggle('on', k === i); el.classList.toggle('done', k < i); });
+  if (page === 'pick') buildPick();
+  $('#next').disabled = page === 'pick' && S.pick.length !== COUNT;
+  msg(HELP[page]);
+  refresh();
+}
+function buildPick(){
+  const grid = $('#pickGrid'); grid.innerHTML = '';
+  S.photos.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Photo ' + (i + 1));
+    const im = new Image(); im.src = c.toDataURL('image/jpeg', .7);
+    if ($('#mirror').checked) im.style.transform = 'scaleX(-1)';
+    b.appendChild(im);
+    b.onclick = () => {
+      const k = S.pick.indexOf(i);
+      if (k >= 0) S.pick.splice(k, 1); else if (S.pick.length < COUNT) S.pick.push(i);
+      updatePick();
+    };
+    grid.appendChild(b);
+  });
+  updatePick();
+}
+function updatePick(){
+  [...$('#pickGrid').children].forEach((b, i) => {
+    const k = S.pick.indexOf(i);
+    b.classList.toggle('sel', k >= 0);
+    const old = b.querySelector('.badge'); if (old) old.remove();
+    if (k >= 0){ const sp = document.createElement('span'); sp.className = 'badge'; sp.textContent = k + 1; b.appendChild(sp); }
+  });
+  $('#pickCount').innerHTML = `<strong>${S.pick.length} of ${COUNT} chosen</strong>`;
+  $('#next').disabled = S.pick.length !== COUNT;
 }
 async function shoot(){
-  if (S.busy || S.mode !== 'live' || !cam.videoWidth) return;
+  if (S.busy || S.page !== 'shoot' || !cam.videoWidth) return;
   S.busy = true; $('#shoot').disabled = true;
+  document.body.classList.add('shooting');
   closeSoft();
-  S.photos = [];
-  const n = LAYOUTS[S.layout].count, secs = +$('#secs').value;
-  for (let i = 0; i < n; i++){
-    msg(`Pose ${i + 1} of ${n}`);
+  S.photos = []; S.pick = [];
+  const secs = +$('#secs').value;
+  for (let i = 0; i < SHOTS; i++){
+    msg(`Photo ${i + 1} of ${SHOTS}`);
     for (let s = secs; s > 0; s--){ $('#count').textContent = s; await sleep(1000); }
     $('#count').textContent = '';
     const c = document.createElement('canvas');
@@ -296,12 +370,11 @@ async function shoot(){
     c.getContext('2d').drawImage(cam, 0, 0);
     S.photos.push(c);
     const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-    await sleep(700);
+    await sleep(800);
   }
-  setMode('review'); render();
-  msg('Change the layout, filter, paper or template any time before printing.');
+  document.body.classList.remove('shooting');
   S.busy = false; $('#shoot').disabled = false;
-  if ($('#auto').checked) printNow();
+  go('pick');
 }
 async function printNow(){
   const img = $('#printImg');
@@ -310,7 +383,15 @@ async function printNow(){
   window.print();
 }
 $('#shoot').onclick = shoot;
-$('#retake').onclick = () => { closeSoft(); setMode('live'); msg('Ready when you are. Press Take photos.'); };
+$('#back').onclick = () => { closeSoft(); go(PAGES[Math.max(0, PAGES.indexOf(S.page) - 1)]); };
+$('#next').onclick = () => {
+  const nxt = PAGES[PAGES.indexOf(S.page) + 1];
+  go(nxt);
+  if (nxt === 'finish' && $('#auto').checked) printNow();
+};
+$('#again').onclick = () => { closeSoft(); S.photos = []; S.pick = []; S.filter = 'Normal'; S.theme = 0; S.tpl = null; buildTpls(); go('shoot'); };
+$('#setBtn').onclick = () => $('#setBox').hidden = false;
+$('#setDone').onclick = () => $('#setBox').hidden = true;
 $('#print').onclick = printNow;
 $('#save').onclick = () => out.toBlob(b => {
   const a = document.createElement('a');
@@ -367,7 +448,8 @@ $('#soft').onclick = softcopy;
 $('#qrDone').onclick = () => closeSoft();
 window.addEventListener('pagehide', () => closeSoft(true));
 
-buildTpls(); setMode('live'); startCam();
+TEMPLATE_FILES.forEach(src => { const im = new Image(); im.onload = () => { uploads.push(im); buildTpls(); }; im.src = src; });
+buildTpls(); go('shoot'); startCam();
 </script>
 </body>
 </html>
