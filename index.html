@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1f4b47;--teal-dk:#143532;--bone:#eadfc8;--brass:#c79a3b;--brass-lt:#f0d58a;--oxblood:#8a2f2b;--ink:#2b1d14;--wood:#3a2416}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--bone);font:15px/1.45 "Libre Baskerville",Georgia,serif;
+ background:
+  radial-gradient(circle at 50% 0,rgba(255,255,255,.07),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 2px,transparent 2px 46px),
+  var(--teal);
+ display:grid;grid-template-columns:1fr 340px;gap:18px;padding:16px 20px 20px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+header{grid-column:1/-1;text-align:center;padding:6px 0 2px}
+.bulbs{height:16px;background:radial-gradient(circle,var(--brass-lt) 32%,rgba(240,213,138,.25) 40%,transparent 46%) 0 0/30px 16px repeat-x;animation:twinkle 2.4s steps(1) infinite}
+.bulbs.b{animation-delay:1.2s}
+@keyframes twinkle{50%{opacity:.55}}
+.sign{display:inline-block;margin:6px 0;padding:6px 44px 10px;border:3px double var(--brass);background:var(--teal-dk);box-shadow:0 0 0 6px var(--teal-dk),0 8px 24px rgba(0,0,0,.4)}
+.sign h1{margin:0;font:400 clamp(34px,6vw,62px)/1 "Abril Fatface",serif;color:var(--brass-lt);letter-spacing:.04em;text-shadow:0 0 18px rgba(240,213,138,.35)}
+.sign p{margin:2px 0 0;font-style:italic;opacity:.85}
+main{display:flex;flex-direction:column;gap:12px;align-items:center;min-width:0}
+#stage{position:relative;width:100%;flex:1;min-height:300px;max-height:calc(100vh - 250px);display:flex;align-items:center;justify-content:center;background:#000;border:14px solid var(--wood);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 3px var(--brass),0 10px 30px rgba(0,0,0,.5)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(20,10,0,.55))}
+#cam,#out{max-width:100%;max-height:calc(100vh - 280px);display:block}
+#cam{width:100%;height:100%;object-fit:contain}
+#out{display:none;width:auto;height:auto}
+#count{position:absolute;inset:0;z-index:2;display:grid;place-items:center;font:400 min(30vh,260px)/1 "Abril Fatface",serif;color:var(--brass-lt);text-shadow:0 4px 30px rgba(0,0,0,.7);pointer-events:none}
+#flash{position:absolute;inset:0;z-index:3;background:#fff8e6;opacity:0;pointer-events:none}
+#flash.go{animation:fl .4s ease-out}
+@keyframes fl{from{opacity:.95}to{opacity:0}}
+#msg{min-height:1.4em;font-style:italic;text-align:center;opacity:.9}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--bone);background:transparent;color:var(--bone);border-radius:3px;padding:7px 14px}
+button:hover{background:rgba(234,223,200,.15)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass-lt);outline-offset:2px}
+button.big{font:400 24px/1 "Abril Fatface",serif;letter-spacing:.03em;padding:14px 40px;border:3px double var(--brass-lt);background:var(--oxblood);color:var(--bone);border-radius:999px;box-shadow:0 5px 0 #521a18,0 10px 18px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+button.big:hover{background:#9c3833}
+button.big:active{transform:translateY(4px);box-shadow:0 1px 0 #521a18}
+button:disabled{opacity:.5;cursor:not-allowed}
+aside{background:var(--bone);color:var(--ink);border:3px double var(--brass);outline:6px solid var(--teal-dk);border-radius:2px;padding:16px;display:flex;flex-direction:column;gap:16px;overflow:auto;max-height:calc(100vh - 150px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+aside button{border-color:var(--ink);color:var(--ink)}
+aside button:hover{background:rgba(43,29,20,.1)}
+aside button[aria-pressed=true]{background:var(--ink);color:var(--bone)}
+h2{margin:0 0 8px;font:400 21px/1 "Abril Fatface",serif;color:var(--oxblood);padding-bottom:5px;border-bottom:1px solid rgba(43,29,20,.35)}
+details{border-bottom:1px solid rgba(43,29,20,.35);padding-bottom:10px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font:400 21px/1 "Abril Fatface",serif;color:var(--oxblood);padding:2px 0 6px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--oxblood);border-bottom:2.5px solid var(--oxblood);transform:rotate(45deg);transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg)}
+details[open]>summary{margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:7px}
+.sw{width:38px;height:38px;padding:0;border-radius:50%;border:3px solid var(--bone)!important;outline:1.5px solid var(--ink)}
+.sw[aria-pressed=true]{outline:4px solid var(--oxblood);background:inherit!important}
+.th{width:48px;height:72px;padding:0;border-radius:2px;overflow:hidden;background:#fff}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+select{width:100%;font:inherit;padding:7px 9px;border-radius:2px;border:1.5px solid var(--ink);background:#f6efde;color:var(--ink)}
+label.chk{display:flex;gap:8px;align-items:center;margin:4px 0}
+small{display:block;margin-top:7px;opacity:.75;font-style:italic}
+#printImg{display:none}
+@media (max-width:860px){body{grid-template-columns:1fr}aside{max-height:none}#stage{max-height:70vh}#cam,#out{max-height:70vh}}
+@media (prefers-reduced-motion:reduce){#flash.go,.bulbs{animation:none}}
+[hidden]{display:none!important}
+#qrBox{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,10,0,.78);padding:16px}
+.qrCard{background:var(--bone);color:var(--ink);border:3px double var(--brass);outline:6px solid var(--teal-dk);padding:22px 26px;text-align:center;max-width:380px}
+.qrCard h2{border:0;font-size:28px;margin-bottom:4px}
+#qr{display:inline-block;background:#fff;padding:14px;margin:12px 0 6px}
+#qrTime{font:400 26px/1 "Abril Fatface",serif;color:var(--oxblood)}
+.qrCard p{margin:6px 0}
+.qrCard button{border-color:var(--ink);color:var(--ink);margin-top:10px}
+@page{size:4in 6in;margin:0}
+@media print{body>*:not(#printImg){display:none!important}body{display:block;padding:0;background:#fff}body::after{display:none}#printImg{display:block!important;width:4in;height:6in}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bulbs"></div>
+  <div class="sign"><h1>Photo Booth</h1><p>Step in, strike a pose, take it home.</p></div>
+  <div class="bulbs b"></div>
+</header>
+
+<main>
+  <div id="stage">
+    <video id="cam" autoplay playsinline muted></video>
+    <canvas id="out"></canvas>
+    <div id="count"></div>
+    <div id="flash"></div>
+  </div>
+  <div id="msg">Starting camera…</div>
+  <div class="bar" id="liveBar"><button class="big" id="shoot">Take photos</button></div>
+  <div class="bar" id="reviewBar" hidden>
+    <button class="big" id="print">Print</button>
+    <button id="soft">Get softcopy</button>
+    <button id="retake">Retake</button>
+    <button id="save">Save image</button>
+  </div>
+</main>
+
+<aside>
+  <section><h2>Layout</h2><div class="row" id="layouts"></div></section>
+  <section><h2>Filter</h2><div class="row" id="filters"></div></section>
+  <section><h2>Paper colour</h2><div class="row" id="themes"></div></section>
+  <details>
+    <summary>Templates</summary>
+    <div class="row" id="tpls"></div>
+    <p style="margin:10px 0 0"><button id="upBtn">Upload template</button></p>
+    <input type="file" id="up" accept="image/png" hidden>
+    <small>Transparent PNG, 1200×1800 px (4×6 in). Photos show through the see-through areas.</small>
+  </details>
+  <details>
+    <summary>Options</summary>
+    <label class="chk"><input type="checkbox" id="vint" checked> Vintage vignette and grain</label>
+    <label class="chk"><input type="checkbox" id="mirror" checked> Mirror photos</label>
+    <label class="chk"><input type="checkbox" id="auto"> Print right after shooting</label>
+    <p style="margin:8px 0 4px">Countdown (seconds)</p>
+    <select id="secs"><option>2</option><option selected>3</option><option>5</option></select>
+  </details>
+</aside>
+<div id="qrBox" hidden>
+  <div class="qrCard" role="dialog" aria-label="Scan to get your photo">
+    <h2>Scan to get your photo</h2>
+    <div id="qr"></div>
+    <p>Photo disappears in <span id="qrTime">3:00</span></p>
+    <p id="qrNote"><small>Open the link on your phone, then press and hold the photo to save it.</small></p>
+    <button id="qrDone">Done, delete now</button>
+  </div>
+</div>
+<img id="printImg" alt="">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ---- Softcopy (QR) settings: fill these in after creating your Cloudinary account ---- */
+const CLOUD_NAME = 'k1kw9ffc';        // Cloudinary dashboard > cloud name
+const UPLOAD_PRESET = 'photobooth_default'; // unsigned preset with "Return delete token" on
+const SOFT_SECS = 180;                        // photo is deleted after this many seconds
+
+const $ = s => document.querySelector(s);
+const W = 1200, H = 1800;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const LAYOUTS = [
+  {name:'Single', count:1,
+   slots:[{x:70,y:70,w:1060,h:1340,p:0}]},
+  {name:'Two strips of 3', count:3, cut:600,
+   slots:[0,600].flatMap(o=>[0,1,2].map(i=>({x:o+40,y:50+i*590,w:520,h:550,p:i})))},
+  {name:'Grid of 4', count:4,
+   slots:[0,1,2,3].map(i=>({x:70+(i%2)*560,y:70+Math.floor(i/2)*780,w:500,h:740,p:i}))}
+];
+const FILTERS = {
+  'Normal':'none',
+  'Black & white':'grayscale(1) contrast(1.1)',
+  'Sepia':'sepia(.85) contrast(1.05)',
+  'Tintype':'grayscale(1) sepia(.35) contrast(1.35) brightness(.95)',
+  'Faded':'contrast(.85) brightness(1.1) saturate(.75) sepia(.2)',
+  'Warm':'sepia(.25) saturate(1.3) hue-rotate(-10deg)',
+  'Vivid':'saturate(1.6) contrast(1.1)'
+};
+const THEMES = [
+  {n:'Bone',bg:'#eadfc8',fg:'#2b1d14'},
+  {n:'Ink',bg:'#231a14',fg:'#eadfc8'},
+  {n:'Oxblood',bg:'#8a2f2b',fg:'#eadfc8'},
+  {n:'Teal',bg:'#1f4b47',fg:'#eadfc8'}
+];
+
+const S = {layout:0, filter:'Sepia', theme:0, tpl:null, photos:[], mode:'live', busy:false};
+const cam = $('#cam'), out = $('#out'), ctx = out.getContext('2d');
+out.width = W; out.height = H;
+
+/* film grain tile */
+const grain = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4){ const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+  g.putImageData(d, 0, 0); return c;
+})();
+
+/* ---------- controls ---------- */
+function choice(host, items, get, set, build){
+  const el = $(host); el.innerHTML = '';
+  items.forEach((it, i) => {
+    const b = document.createElement('button');
+    build(b, it, i);
+    b.onclick = () => { set(it, i); refresh(); };
+    el.appendChild(b);
+  });
+  el._get = get;
+}
+function refresh(){
+  for (const host of ['#layouts','#filters','#themes','#tpls']){
+    const el = $(host);
+    [...el.children].forEach((b, i) => b.setAttribute('aria-pressed', el._get(i)));
+  }
+  cam.style.filter = FILTERS[S.filter];
+  cam.style.transform = $('#mirror').checked ? 'scaleX(-1)' : 'none';
+  if (S.mode === 'review') render();
+}
+choice('#layouts', LAYOUTS, i => S.layout === i, (_, i) => S.layout = i, (b, l) => b.textContent = l.name);
+choice('#filters', Object.keys(FILTERS), i => S.filter === Object.keys(FILTERS)[i], n => S.filter = n, (b, n) => b.textContent = n);
+choice('#themes', THEMES, i => S.theme === i, (_, i) => S.theme = i, (b, t) => {
+  b.className = 'sw'; b.style.background = t.bg; b.title = t.n; b.setAttribute('aria-label', t.n + ' paper');
+});
+
+const uploads = [];
+function buildTpls(){
+  const items = [null, ...uploads];
+  choice('#tpls', items, i => S.tpl === items[i], t => S.tpl = t, (b, t) => {
+    if (!t) { b.textContent = 'None'; return; }
+    b.className = 'th'; b.innerHTML = '';
+    const im = document.createElement('img'); im.src = t.src; b.appendChild(im);
+  });
+  refresh();
+}
+$('#upBtn').onclick = () => $('#up').click();
+$('#up').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { uploads.push(img); S.tpl = img; buildTpls(); };
+  img.src = URL.createObjectURL(f);
+  e.target.value = '';
+};
+$('#mirror').onchange = refresh;
+$('#vint').onchange = refresh;
+
+/* ---------- camera ---------- */
+async function startCam(){
+  try {
+    cam.srcObject = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+    msg('Ready when you are. Press Take photos.');
+  } catch (e) {
+    msg('Camera blocked or not found. Allow camera access in the browser, then reload.');
+  }
+}
+function msg(t){ $('#msg').textContent = t; }
+
+/* ---------- render ---------- */
+function drawCover(src, sw, sh, s){
+  const r = Math.max(s.w / sw, s.h / sh), dw = sw * r, dh = sh * r;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.clip();
+  ctx.save();
+  ctx.filter = FILTERS[S.filter];
+  ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
+  if ($('#mirror').checked) ctx.scale(-1, 1);
+  ctx.drawImage(src, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+  if ($('#vint').checked){
+    const cx = s.x + s.w / 2, cy = s.y + s.h / 2, rad = Math.hypot(s.w, s.h) / 2;
+    const g = ctx.createRadialGradient(cx, cy, rad * .45, cx, cy, rad);
+    g.addColorStop(0, 'rgba(30,15,0,0)'); g.addColorStop(1, 'rgba(30,15,0,.5)');
+    ctx.fillStyle = g; ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.globalAlpha = .09; ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(s.x, s.y, s.w, s.h);
+  }
+  ctx.restore();
+}
+function render(){
+  const L = LAYOUTS[S.layout], T = THEMES[S.theme];
+  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+  L.slots.forEach(s => {
+    const p = S.photos[s.p % S.photos.length];
+    if (p) drawCover(p, p.width, p.height, s);
+  });
+  ctx.save();
+  ctx.strokeStyle = T.fg; ctx.globalAlpha = .55; ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, W - 36, H - 36);
+  if (L.cut){ ctx.setLineDash([14, 14]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L.cut, 0); ctx.lineTo(L.cut, H); ctx.stroke(); }
+  ctx.restore();
+  if (S.tpl) ctx.drawImage(S.tpl, 0, 0, W, H);
+}
+
+/* ---------- flow ---------- */
+function setMode(m){
+  S.mode = m;
+  cam.style.display = m === 'live' ? 'block' : 'none';
+  out.style.display = m === 'review' ? 'block' : 'none';
+  $('#liveBar').hidden = m !== 'live';
+  $('#reviewBar').hidden = m !== 'review';
+}
+async function shoot(){
+  if (S.busy || S.mode !== 'live' || !cam.videoWidth) return;
+  S.busy = true; $('#shoot').disabled = true;
+  closeSoft();
+  S.photos = [];
+  const n = LAYOUTS[S.layout].count, secs = +$('#secs').value;
+  for (let i = 0; i < n; i++){
+    msg(`Pose ${i + 1} of ${n}`);
+    for (let s = secs; s > 0; s--){ $('#count').textContent = s; await sleep(1000); }
+    $('#count').textContent = '';
+    const c = document.createElement('canvas');
+    c.width = cam.videoWidth; c.height = cam.videoHeight;
+    c.getContext('2d').drawImage(cam, 0, 0);
+    S.photos.push(c);
+    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    await sleep(700);
+  }
+  setMode('review'); render();
+  msg('Change the layout, filter, paper or template any time before printing.');
+  S.busy = false; $('#shoot').disabled = false;
+  if ($('#auto').checked) printNow();
+}
+async function printNow(){
+  const img = $('#printImg');
+  img.src = out.toDataURL('image/jpeg', .95);
+  await img.decode();
+  window.print();
+}
+$('#shoot').onclick = shoot;
+$('#retake').onclick = () => { closeSoft(); setMode('live'); msg('Ready when you are. Press Take photos.'); };
+$('#print').onclick = printNow;
+$('#save').onclick = () => out.toBlob(b => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'photobooth-' + Date.now() + '.jpg'; a.click();
+}, 'image/jpeg', .95);
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); shoot(); }
+});
+
+/* ---------- softcopy via QR ---------- */
+let pending = null, timer = null;
+function dropToken(token, beacon){
+  const f = new FormData(); f.append('token', token);
+  const url = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/delete_by_token`;
+  if (beacon && navigator.sendBeacon) navigator.sendBeacon(url, f);
+  else fetch(url, {method:'POST', body:f}).catch(() => {});
+}
+function closeSoft(beacon){
+  clearInterval(timer); timer = null;
+  if (pending){ dropToken(pending, beacon); pending = null; }
+  $('#qrBox').hidden = true; $('#qr').innerHTML = '';
+}
+async function softcopy(){
+  if (CLOUD_NAME.startsWith('YOUR_')){ msg('Softcopy is not set up yet. Add your Cloudinary details at the top of the script.'); return; }
+  closeSoft();
+  const btn = $('#soft'); btn.disabled = true; msg('Uploading your photo…');
+  try {
+    const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .9));
+    const f = new FormData(); f.append('file', blob, 'booth.jpg'); f.append('upload_preset', UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {method:'POST', body:f});
+    const j = await res.json();
+    if (!j.secure_url) throw new Error((j.error && j.error.message) || 'upload failed');
+    pending = j.delete_token || null;
+    $('#qr').innerHTML = '';
+    new QRCode($('#qr'), {text:j.secure_url, width:260, height:260, correctLevel:QRCode.CorrectLevel.M});
+    $('#qrNote').innerHTML = pending
+      ? '<small>Open the link on your phone, then press and hold the photo to save it.</small>'
+      : '<small>Warning: this photo cannot be auto-deleted. Turn on "Return delete token" in your Cloudinary preset.</small>';
+    $('#qrBox').hidden = false;
+    let left = SOFT_SECS;
+    const tick = () => { $('#qrTime').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
+    tick();
+    timer = setInterval(() => {
+      left--;
+      if (left <= 0){ closeSoft(); msg('The softcopy link expired and the photo was deleted.'); } else tick();
+    }, 1000);
+    msg('');
+  } catch (e) {
+    msg('Softcopy failed: ' + e.message + '. Check the internet and your Cloudinary settings.');
+  }
+  btn.disabled = false;
+}
+$('#soft').onclick = softcopy;
+$('#qrDone').onclick = () => closeSoft();
+window.addEventListener('pagehide', () => closeSoft(true));
+
+buildTpls(); setMode('live'); startCam();
+</script>
+</body>
+</html>
