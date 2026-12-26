@@ -66,10 +66,17 @@ small{display:block;margin-top:7px;opacity:.75;font-style:italic}
 @media (max-width:860px){body{grid-template-columns:1fr}aside{max-height:none}#stage{max-height:70vh}#cam,#out{max-height:70vh}}
 @media (prefers-reduced-motion:reduce){#flash.go,.bulbs{animation:none}}
 [hidden]{display:none!important}
-body.shooting header,body.shooting .steps,body.shooting aside,body.shooting #msg,body.shooting #nav,body.shooting #setBtn{display:none}
-body.shooting #stage{position:fixed;inset:0;z-index:15;width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}
-body.shooting #cam{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
-body.shooting #count{font-size:min(55vh,480px)}
+body.fullcam header,body.fullcam .steps,body.fullcam aside{display:none}
+body.fullcam #stage{position:fixed;inset:0;z-index:15;width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}
+body.fullcam #cam{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+body.fullcam #count{font-size:min(55vh,480px)}
+body.fullcam #msg{position:fixed;top:4vh;left:0;right:0;z-index:16;font-size:16px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+body.fullcam #nav{position:fixed;left:0;right:0;bottom:7vh;z-index:16}
+body.fullcam #shoot{background:#fff;color:#222;border:0;box-shadow:0 6px 28px rgba(0,0,0,.45);font:400 22px/1 "Abril Fatface",serif;padding:16px 46px}
+body.fullcam #shoot:hover{background:#f1ece2}
+body.fullcam #shoot:active{transform:scale(.97)}
+body.fullcam #setBtn{z-index:16;color:#fff;border-color:rgba(255,255,255,.35);opacity:.45}
+body.shooting #msg,body.shooting #nav,body.shooting #setBtn{display:none}
 .steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .steps span{padding:4px 14px;border:1.5px solid rgba(234,223,200,.4);border-radius:999px;opacity:.7}
 .steps span.done{opacity:.9;border-color:var(--brass-lt)}
@@ -90,6 +97,33 @@ body.shooting #count{font-size:min(55vh,480px)}
 .qrCard button{border-color:var(--ink);color:var(--ink);margin-top:10px}
 @page{size:4in 6in;margin:0}
 @media print{body>*:not(#printImg){display:none!important}body{display:block;padding:0;background:#fff}body::after{display:none}#printImg{display:block!important;width:4in;height:6in}}
+
+/* ---- Glass buttons and settings in black, white and grey ---- */
+button{font:500 15px/1.2 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.01em;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:9px 20px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,transform .08s}
+button:hover{background:rgba(255,255,255,.26)}
+button:active{transform:scale(.97)}
+button.big{font:600 18px/1 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.02em;padding:14px 38px;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+button.big:hover{background:rgba(255,255,255,.34)}
+button.big:active{transform:scale(.97);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#111;border-color:#fff}
+aside button{color:#222;background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
+aside button:hover{background:rgba(0,0,0,.14)}
+aside button[aria-pressed=true]{background:#222;color:#fff;border-color:#222}
+body.fullcam #shoot{font:600 20px/1 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.02em;padding:16px 46px;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.65);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+body.fullcam #shoot:hover{background:rgba(255,255,255,.34)}
+#setBtn{font-size:13px;padding:6px 14px}
+#qrBox,#setBox{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.qrCard{background:rgba(28,28,28,.78);color:#f2f2f2;border:1px solid rgba(255,255,255,.22);outline:0;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.qrCard h2{color:#fff}
+.qrCard button{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.38);margin-top:10px}
+.qrCard button:hover{background:rgba(255,255,255,.26)}
+.qrCard select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px}
+.qrCard select option{color:#111;background:#fff}
+.qrCard input[type=checkbox]{accent-color:#fff}
+#qr{border-radius:10px}
+#qrTime{color:#fff}
+#pickGrid button.sel{border-color:#fff}
+.badge{background:#fff;color:#111;font:700 16px/1 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 </style>
 </head>
 <body>
@@ -315,6 +349,7 @@ const HELP = {
 $('#steps').innerHTML = LABELS.map((l, i) => `<span>${i + 1}. ${l}</span>`).join('');
 function go(page){
   S.page = page;
+  document.body.classList.toggle('fullcam', page === 'shoot');
   const i = PAGES.indexOf(page);
   cam.style.display = page === 'shoot' ? 'block' : 'none';
   out.style.display = ['filter','template','finish'].includes(page) ? 'block' : 'none';
